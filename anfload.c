@@ -53,8 +53,9 @@ int verb = 0;
 int histo=0;
 int flagvalue;
 int value;
-int verbe = 0;
-int prime = 0;
+int verbe  = 0;
+int prime  = 0;
+int opterm = 0;
 
 typedef struct inter {
 	int w;
@@ -451,7 +452,16 @@ int accept(boole f )
 	if (fixsize % stab)
 	    return 0;
 
-   
+    if ( opterm ) {
+       ANFtoTT( f );
+       galois u;
+       for( u = 0 ; u < ffsize; u++ )
+		if ( weight( u ) == opterm && f[u] ) break;
+     
+       ANFtoTT( f );
+       if ( u < ffsize )
+		return 0;
+    }  
     if (  optnlh ) {
 	ok = nlh( f , optnlh  ) >= optnlh;
     }
@@ -1095,6 +1105,15 @@ void pfboole(FILE * dst, char *format, boole f)
 			free( tmp );
 		} else xprint(dst, f);
 		break;
+	    case 't':
+		format++;
+		if ( sscanf( format, ":%d:%d", &s, &t ) == 2 ) {
+			boole tmp = getboolecpy( f );
+			projboole( s, t, tmp ); 
+			pTT( dst, tmp );
+			free( tmp );
+		} else pTT(dst, f);
+		break;
 	    case 'd':
 		fprintf(dst, "%d", degree(f));
 		break;
@@ -1266,7 +1285,7 @@ int main(int argc, char *argv[])
     int optM = 0;
     while ((opt =
 	    getopt(argc, argv,
-		   "a:x:r:bt:d:i:m:f:hw:p:P:l:n:s:v:z:MS:2:3R:X:%:DZ:W:C:N:H:!")) !=
+		   "a:x:r:bt:d:i:m:f:hw:p:P:l:n:s:v:z:MS:2:3R:X:%:DZ:W:C:N:H:!T:")) !=
 	   -1) {
 	switch (opt) {
         case '!' :
@@ -1343,6 +1362,9 @@ int main(int argc, char *argv[])
 	    break;
 	case 't':
 	    optyp = atoi(optarg);
+	    break;
+	case 'T':
+	    opterm= atoi(optarg);
 	    break;
 	case 'l':
 	    oplin = atoi(optarg);
